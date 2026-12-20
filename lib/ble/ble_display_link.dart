@@ -52,6 +52,9 @@ class BleDisplayLink implements DisplayLink {
       _config = svc.characteristics.firstWhere((c) => c.uuid == Guid(configUuid));
       _command = svc.characteristics.firstWhere((c) => c.uuid == Guid(commandUuid));
       _device = device;
+      // Чтение защищённой характеристики сразу запускает привязку (iOS покажет
+      // системное окно ввода кода с экрана дисплея) - лучше на подключении, чем на первом Save.
+      await _config!.read();
       device.connectionState.listen((s) {
         if (s == BluetoothConnectionState.disconnected) _set(LinkState.disconnected);
       });
