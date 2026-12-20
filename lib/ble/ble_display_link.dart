@@ -70,7 +70,8 @@ class BleDisplayLink implements DisplayLink {
 
   Future<void> _write(BluetoothCharacteristic? c, Map<String, dynamic> json) async {
     if (c == null || _state != LinkState.connected) throw StateError('Display not connected');
-    await c.write(utf8.encode(jsonEncode(json)));
+    // allowLongWrite: конфиг (до ~400 байт) длиннее MTU - иначе запись отклоняется.
+    await c.write(utf8.encode(jsonEncode(json)), allowLongWrite: true);
   }
 
   @override
