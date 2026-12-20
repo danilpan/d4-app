@@ -30,7 +30,7 @@
 - `gauges` - включённые виджеты **в порядке показа** (свайпы на дисплее идут по этому списку).
   Идентификаторы: `susp_height`, `coolant`, `oil_temp`, `trans_temp`, `oil_level`, `compressor_temp`,
   `gallery_pressure`, `rpm`, `speed`, `map`, `intake_temp`, `engine_load`, `throttle`, `ignition_angle`,
-  `est_gear`. Неизвестные идентификаторы дисплей игнорирует.
+  `est_gear`, `terrain`. Неизвестные идентификаторы дисплей игнорирует.
 - `units.temp`: `C` | `F`; `units.pressure`: `bar` | `psi` | `kpa`; `units.volume`: `L` | `qt`.
 - `brightness`: 5..100 (%).
 
