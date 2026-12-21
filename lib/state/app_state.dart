@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -6,11 +7,44 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../ble/display_link.dart';
 import '../ble/photo_codec.dart';
 import '../models/display_config.dart';
+import '../models/display_status.dart';
 import '../models/gauge.dart';
 
 class AppState extends ChangeNotifier {
   AppState(this.link) {
-    link.stateStream.listen((_) => notifyListeners());
+    link.stateStream.listen((st) {
+      if (st == LinkState.connected) {
+        _startStatusPolling();
+      } else {
+        _statusTimer?.cancel();
+        status = null;
+      }
+      notifyListeners();
+    });
+  }
+
+  DisplayStatus? status; // состояние цепочки, пока дисплей подключён
+  Timer? _statusTimer;
+
+  void _startStatusPolling() {
+    _statusTimer?.cancel();
+    Future<void> poll() async {
+      try {
+        status = await link.readStatus();
+      } catch (_) {
+        status = null;
+      }
+      notifyListeners();
+    }
+
+    poll();
+    _statusTimer = Timer.periodic(const Duration(seconds: 3), (_) => poll());
+  }
+
+  @override
+  void dispose() {
+    _statusTimer?.cancel();
+    super.dispose();
   }
 
   final DisplayLink link;

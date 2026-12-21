@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../models/display_config.dart';
+import '../models/display_status.dart';
 
 enum LinkState { disconnected, scanning, connecting, connected }
 
@@ -24,4 +25,7 @@ abstract class DisplayLink {
   /// [onProgress] - доля 0..1. Бросает исключение, если дисплей отклонил
   /// (например, не сошёлся CRC).
   Future<void> sendPhoto(Uint8List rgb565, {void Function(double)? onProgress});
+
+  /// Состояние цепочки (связь дисплея с OBD-узлом, напряжение АКБ, привязки).
+  Future<DisplayStatus> readStatus();
 }

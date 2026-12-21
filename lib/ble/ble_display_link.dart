@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
 import '../models/display_config.dart';
+import '../models/display_status.dart';
 import 'display_link.dart';
 import 'photo_codec.dart';
 
@@ -14,6 +15,7 @@ class BleDisplayLink implements DisplayLink {
   static const serviceUuid = 'd4d00001-5a3b-4c1e-9f00-0d4d15b1a001';
   static const configUuid = 'd4d00002-5a3b-4c1e-9f00-0d4d15b1a001';
   static const commandUuid = 'd4d00003-5a3b-4c1e-9f00-0d4d15b1a001';
+  static const statusUuid = 'd4d00005-5a3b-4c1e-9f00-0d4d15b1a001';
   static const photoUuid = 'd4d00004-5a3b-4c1e-9f00-0d4d15b1a001';
   static const deviceNameInAdv = 'D4 Display';
 
@@ -23,6 +25,7 @@ class BleDisplayLink implements DisplayLink {
   BluetoothCharacteristic? _config;
   BluetoothCharacteristic? _command;
   BluetoothCharacteristic? _photo;
+  BluetoothCharacteristic? _status;
 
   void _set(LinkState s) {
     _state = s;
@@ -56,6 +59,7 @@ class BleDisplayLink implements DisplayLink {
       _config = svc.characteristics.firstWhere((c) => c.uuid == Guid(configUuid));
       _command = svc.characteristics.firstWhere((c) => c.uuid == Guid(commandUuid));
       _photo = svc.characteristics.firstWhere((c) => c.uuid == Guid(photoUuid));
+      _status = svc.characteristics.firstWhere((c) => c.uuid == Guid(statusUuid));
       _device = device;
       // Чтение защищённой характеристики сразу запускает привязку (iOS покажет
       // системное окно ввода кода с экрана дисплея) - лучше на подключении, чем на первом Save.
@@ -110,5 +114,13 @@ class BleDisplayLink implements DisplayLink {
       onProgress?.call(end / rgb565.length);
     }
     await _write(_command, {'cmd': 'photo_end'});
+  }
+
+  @override
+  Future<DisplayStatus> readStatus() async {
+    final st = _status;
+    if (st == null || _state != LinkState.connected) throw StateError('Display not connected');
+    final raw = await st.read();
+    return DisplayStatus.fromJson(jsonDecode(utf8.decode(raw)) as Map<String, dynamic>);
   }
 }

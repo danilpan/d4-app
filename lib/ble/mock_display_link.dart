@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import '../models/display_config.dart';
+import '../models/display_status.dart';
 import 'display_link.dart';
 import 'photo_codec.dart';
 
@@ -58,5 +59,11 @@ class MockDisplayLink implements DisplayLink {
       onProgress?.call(i / steps);
     }
     log.add('photo ${rgb565.length} bytes crc32=${crc32(rgb565).toRadixString(16)}');
+  }
+
+  @override
+  Future<DisplayStatus> readStatus() async {
+    if (_state != LinkState.connected) throw StateError('Display not connected');
+    return const DisplayStatus(nodeLinked: true, nodeAgeS: 2, vbat: 13.8, phones: 1);
   }
 }

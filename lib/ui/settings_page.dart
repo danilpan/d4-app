@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../ble/display_link.dart';
 import '../models/display_config.dart';
+import '../models/display_status.dart';
 import '../state/app_state.dart';
 
 const _bg = Color(0xFF15131F);
@@ -32,6 +33,7 @@ class SettingsPage extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
           _ConnectionCard(s),
+          if (s.status != null) _ChainCard(s.status!),
           const _Header('Choose your gauges'),
           _GaugeList(s),
           const _Header('Display time'),
@@ -196,4 +198,43 @@ class _Units<T> extends StatelessWidget {
         selected: {current},
         onSelectionChanged: (sel) => onChanged(sel.first),
       );
+}
+
+/// Состояние цепочки: телефон - дисплей - OBD-узел.
+class _ChainCard extends StatelessWidget {
+  const _ChainCard(this.st);
+  final DisplayStatus st;
+
+  @override
+  Widget build(BuildContext context) {
+    final node = st.nodeLinked
+        ? 'OBD module: connected (data ${st.nodeAgeS} s ago)'
+        : (st.nodeAgeS < 0 ? 'OBD module: not seen yet' : 'OBD module: no signal for ${st.nodeAgeS} s');
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: _Card(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _row(Icons.circle, _accent, 'Display: connected'),
+          const SizedBox(height: 6),
+          _row(Icons.circle, st.nodeLinked ? _accent : Colors.orangeAccent, node),
+          if (st.vbat != null) ...[
+            const SizedBox(height: 6),
+            _row(Icons.battery_charging_full, _accent, 'Battery: ${st.vbat!.toStringAsFixed(1)} V'),
+          ],
+          if (st.dtcPresent) ...[
+            const SizedBox(height: 6),
+            _row(Icons.warning_amber, Colors.orangeAccent, 'Engine reports fault codes'),
+          ],
+          const SizedBox(height: 6),
+          _row(Icons.phone_iphone, _accent, 'Phones paired: ${st.phones}'),
+        ]),
+      ),
+    );
+  }
+
+  Widget _row(IconData icon, Color color, String text) => Row(children: [
+        Icon(icon, size: 16, color: color),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text)),
+      ]);
 }
