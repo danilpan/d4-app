@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
@@ -59,8 +59,15 @@ class SettingsPage extends StatelessWidget {
               },
               child: Text(s.photo == null ? 'Choose photo' : 'Change photo'),
             ),
+            const SizedBox(height: 8),
+            if (s.photoProgress != null) LinearProgressIndicator(value: s.photoProgress),
+            if (s.photoProgress == null)
+              FilledButton(
+                onPressed: (s.photo != null && s.link.state == LinkState.connected) ? s.sendPhoto : null,
+                child: const Text('Send to display'),
+              ),
             const SizedBox(height: 6),
-            const Text('Transfer to the display is not implemented yet.',
+            const Text('Enable "Photo" in the gauge list to show it on the display.',
                 style: TextStyle(fontSize: 12, color: Colors.white54)),
           ])),
           _Header('Brightness · ${s.config.brightness}%'),

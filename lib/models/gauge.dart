@@ -16,7 +16,8 @@ enum Gauge {
   throttle('throttle', 'Throttle position'),
   ignitionAngle('ignition_angle', 'Ignition angle'),
   estGear('est_gear', 'Estimated gear'),
-  terrain('terrain', 'Terrain Response');
+  terrain('terrain', 'Terrain Response'),
+  photo('photo', 'Photo');
 
   const Gauge(this.id, this.title);
   final String id;

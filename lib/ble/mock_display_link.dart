@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import '../models/display_config.dart';
 import 'display_link.dart';
+import 'photo_codec.dart';
 
 /// Эмулятор дисплея: ничего не отправляет по радио, а печатает то, что ушло
 /// бы в BLE. Нужен, пока прошивка дисплея не умеет GATT.
@@ -45,5 +47,16 @@ class MockDisplayLink implements DisplayLink {
   Future<void> setTime(DateTime now) async {
     if (_state != LinkState.connected) throw StateError('Display not connected');
     log.add('set_time ${now.millisecondsSinceEpoch ~/ 1000} tz=${now.timeZoneOffset.inMinutes}');
+  }
+
+  @override
+  Future<void> sendPhoto(Uint8List rgb565, {void Function(double)? onProgress}) async {
+    if (_state != LinkState.connected) throw StateError('Display not connected');
+    const steps = 10;
+    for (var i = 1; i <= steps; i++) {
+      await Future.delayed(const Duration(milliseconds: 80));
+      onProgress?.call(i / steps);
+    }
+    log.add('photo ${rgb565.length} bytes crc32=${crc32(rgb565).toRadixString(16)}');
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../models/display_config.dart';
 
 enum LinkState { disconnected, scanning, connecting, connected }
@@ -17,4 +19,9 @@ abstract class DisplayLink {
 
   /// Выставляет время дисплея (Command set_time).
   Future<void> setTime(DateTime now);
+
+  /// Передаёт фото (готовый кадр RGB565 из `encodePhoto`) на страницу-фото.
+  /// [onProgress] - доля 0..1. Бросает исключение, если дисплей отклонил
+  /// (например, не сошёлся CRC).
+  Future<void> sendPhoto(Uint8List rgb565, {void Function(double)? onProgress});
 }

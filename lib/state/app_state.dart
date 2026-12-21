@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../ble/display_link.dart';
+import '../ble/photo_codec.dart';
 import '../models/display_config.dart';
 import '../models/gauge.dart';
 
@@ -14,7 +15,8 @@ class AppState extends ChangeNotifier {
 
   final DisplayLink link;
   DisplayConfig config = DisplayConfig();
-  Uint8List? photo; // пока только локально, см. docs/ble_protocol.md "Не в v0"
+  Uint8List? photo; // исходный снимок (превью); на дисплей уходит encodePhoto(photo)
+  double? photoProgress; // null - не передаём, иначе доля 0..1
   String? message;  // последний результат действия (для SnackBar)
   bool dirty = false;
 
@@ -60,6 +62,25 @@ class AppState extends ChangeNotifier {
     } catch (e) {
       message = 'Connection failed: $e';
     }
+    notifyListeners();
+  }
+
+  Future<void> sendPhoto() async {
+    final src = photo;
+    if (src == null || photoProgress != null) return;
+    photoProgress = 0;
+    notifyListeners();
+    try {
+      final frame = encodePhoto(src);
+      await link.sendPhoto(frame, onProgress: (p) {
+        photoProgress = p;
+        notifyListeners();
+      });
+      message = 'Photo sent to display';
+    } catch (e) {
+      message = 'Photo transfer failed: $e';
+    }
+    photoProgress = null;
     notifyListeners();
   }
 
